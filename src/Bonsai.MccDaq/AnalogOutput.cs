@@ -7,22 +7,31 @@ using System.Reactive.Linq;
 
 namespace Bonsai.MccDaq
 {
-    [Description("Sets the value of one or more analog output channels in a Measurement Computing device.")]
+    /// <summary>
+    /// Represents an operator that sets the value of one or more analog output channels
+    /// in a Measurement Computing device from a sequence of samples.
+    /// </summary>
+    [Description("Sets the value of one or more analog output channels in a Measurement Computing device from a sequence of samples.")]
     public class AnalogOutput : Sink<short>
     {
-        public AnalogOutput()
-        {
-            Range = global::MccDaq.Range.NotUsed;
-        }
-
+        /// <summary>
+        /// Gets or sets the board number as defined in the Instacal system config file.
+        /// </summary>
         [Description("The board number as defined in the Instacal system config file.")]
         public int BoardNumber { get; set; }
 
+        /// <summary>
+        /// Gets or sets the number of the D/A channel to write.
+        /// </summary>
         [Description("The number of the D/A channel to write.")]
         public int Channel { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value specifying the range used in the D/A device.
+        /// If the board has a fixed gain, this parameter is ignored.
+        /// </summary>
         [Description("Specifies the range used in the D/A device. If the board has a fixed gain, this parameter is ignored.")]
-        public global::MccDaq.Range Range { get; set; }
+        public global::MccDaq.Range Range { get; set; } = global::MccDaq.Range.NotUsed;
 
         static void ThrowExceptionForErrorInfo(ErrorInfo error)
         {
@@ -32,6 +41,19 @@ namespace Bonsai.MccDaq
             }
         }
 
+        /// <summary>
+        /// Sets the value of one or more analog output channels in a Measurement Computing
+        /// device from an observable sequence of samples.
+        /// </summary>
+        /// <param name="source">
+        /// A sequence of 16-bit signed integers representing the samples used to set the
+        /// value of the analog output channels.
+        /// </param>
+        /// <returns>
+        /// An observable sequence that is identical to the <paramref name="source"/>
+        /// sequence but where there is an additional side effect of setting the
+        /// value of one or more analog output channels.
+        /// </returns>
         public override IObservable<short> Process(IObservable<short> source)
         {
             return Observable.Defer(() =>
@@ -47,6 +69,23 @@ namespace Bonsai.MccDaq
             });
         }
 
+        /// <summary>
+        /// Sets the value of one or more analog output channels in a Measurement Computing
+        /// device from an observable sequence of sample buffers.
+        /// </summary>
+        /// <param name="source">
+        /// A sequence of 2D <see cref="Mat"/> objects storing the sample values.
+        /// Each row corresponds to one of the D/A channels, and each column to a sample
+        /// from each of the channels.
+        /// </param>
+        /// <returns>
+        /// An observable sequence that is identical to the <paramref name="source"/>
+        /// sequence but where there is an additional side effect of setting the
+        /// value of one or more analog output channels.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        /// The specified sampling rate is not available.
+        /// </exception>
         public IObservable<Mat> Process(IObservable<Mat> source)
         {
             return Observable.Create<Mat>(observer =>

@@ -8,33 +8,49 @@ using System.Threading.Tasks;
 
 namespace Bonsai.MccDaq
 {
-    [Description("Acquires multiple samples from a range of analog input channels in a Measurement Computing device.")]
+    /// <summary>
+    /// Represents an operator that generates a sequence of measurements from a range
+    /// of analog input channels in a Measurement Computing device.
+    /// </summary>
+    [Description("Generates a sequence of measurements from a range of analog input channels in a Measurement Computing device.")]
     public class AnalogInput : Source<Mat>
-    {
-        public AnalogInput()
-        {
-            SampleCount = 32;
-            SampleRate = 1000;
-            Range = global::MccDaq.Range.NotUsed;
-        }
-        
+    {   
+        /// <summary>
+        /// Gets or sets the board number as defined in the Instacal system config file.
+        /// </summary>
         [Description("The board number as defined in the Instacal system config file.")]
         public int BoardNumber { get; set; }
 
+        /// <summary>
+        /// Gets or sets the number of samples to acquire in each buffer.
+        /// </summary>
         [Description("The number of samples to acquire in each buffer.")]
-        public int SampleCount { get; set; }
+        public int SampleCount { get; set; } = 32;
 
+        /// <summary>
+        /// Gets or sets the per-channel sample rate, in Hz.
+        /// </summary>
         [Description("The per-channel sample rate, in Hz.")]
-        public int SampleRate { get; set; }
+        public int SampleRate { get; set; } = 1000;
 
+        /// <summary>
+        /// Gets or sets the number of the first channel to scan.
+        /// </summary>
         [Description("The number of the first channel to scan.")]
         public int LowChannel { get; set; }
 
+        /// <summary>
+        /// Gets or sets the number of the last channel to scan.
+        /// </summary>
         [Description("The number of the last channel to scan.")]
         public int HighChannel { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value specifying the range used in the A/D device.
+        /// If the board has a fixed gain, this parameter is ignored.
+        /// </summary>
         [Description("Specifies the range used in the A/D device. If the board has a fixed gain, this parameter is ignored.")]
-        public global::MccDaq.Range Range { get; set; }
+        public global::MccDaq.Range Range { get; set; } = global::MccDaq.Range.NotUsed;
 
         static void ThrowExceptionForErrorInfo(ErrorInfo error)
         {
@@ -44,6 +60,18 @@ namespace Bonsai.MccDaq
             }
         }
 
+        /// <summary>
+        /// Generates an observable sequence of measurements from a range of analog input
+        /// channels in a Measurement Computing device.
+        /// </summary>
+        /// <returns>
+        /// A sequence of 2D <see cref="Mat"/> objects storing the measurement samples.
+        /// Each row corresponds to an A/D channel, and each column to a sample from each
+        /// of the channels.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        /// The specified sampling rate is not available.
+        /// </exception>
         public override IObservable<Mat> Generate()
         {
             const int PacketSize = 256;
