@@ -1,4 +1,6 @@
-.vs
+.vs/
+**/.bonsai/Bonsai.exe*
+**/.bonsai/Packages/
+**/.bonsai/Settings/
+/artifacts/
 *.user
-bin
-obj
