@@ -17,3 +17,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+Universal Library (UL) Component attribution notice
+
+This package contains a proprietary component (MccDaq.dll) from the Universal
+Library developed by the Measurement Computing Corporation (MCC). All rights,
+title, and interest in this component remain with MCC.
+
+As per the terms of the UL Redistribution Guide, the file MccDaq.dll is
+redistributed without any modification, solely for DAQ interface functionality.
+
+All other components of this package are licensed under the MIT License.
